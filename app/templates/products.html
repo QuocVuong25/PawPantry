@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Tất cả đồ ăn thú cưng{% endblock %}
+{% block content %}
+<section class="page-banner">
+  <div class="shell">
+    <span class="eyebrow">GIAN BẾP PAW PANTRY</span>
+    <h1>{% if selected_category == 'cho' %}Món ngon cho cún{% elif selected_category == 'meo' %}Món ngon cho mèo{% else %}Thực đơn của bé{% endif %}</h1>
+    <p>Chọn món bé thích, phần còn lại để chúng mình lo.</p>
+    <div class="breadcrumbs"><a href="{{ url_for('main.index') }}">Trang chủ</a><span>/</span><span>Sản phẩm</span></div>
+  </div>
+</section>
+<section class="section shell catalog-section">
+  <div class="catalog-toolbar">
+    <div class="catalog-categories" aria-label="Lọc theo thú cưng">
+      <a class="{{ 'is-selected' if not selected_category else '' }}" href="{{ url_for('main.products', q=search_term or None) }}">Tất cả</a>
+      {% for category in categories %}
+        <a class="{{ 'is-selected' if selected_category == category.slug else '' }}" href="{{ url_for('main.products', category=category.slug, q=search_term or None) }}">{{ category.icon }} {{ category.name }}</a>
+      {% endfor %}
+    </div>
+    <form class="sort-form" method="get">
+      {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+      {% if search_term %}<input type="hidden" name="q" value="{{ search_term }}">{% endif %}
+      <label for="sort-products">Sắp xếp</label>
+      <select id="sort-products" name="sort" onchange="this.form.submit()">
+        <option value="popular" {{ 'selected' if sort == 'popular' else '' }}>Nổi bật</option>
+        <option value="price-asc" {{ 'selected' if sort == 'price-asc' else '' }}>Giá thấp đến cao</option>
+        <option value="price-desc" {{ 'selected' if sort == 'price-desc' else '' }}>Giá cao đến thấp</option>
+      </select>
+    </form>
+  </div>
+  {% if search_term %}<p class="search-summary">Kết quả tìm kiếm cho <strong>“{{ search_term }}”</strong></p>{% endif %}
+  {% if products %}
+    <div class="product-grid">
+      {% for product in products %}{% include "_product_card.html" %}{% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-catalog"><span>🐾</span><h2>Chưa tìm thấy món này</h2><p>Thử tìm với tên khác hoặc xem toàn bộ thực đơn nhé.</p><a class="button button-dark" href="{{ url_for('main.products') }}">Xem tất cả sản phẩm</a></div>
+  {% endif %}
+</section>
+{% endblock %}

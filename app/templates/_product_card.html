@@ -1,0 +1,20 @@
+<article class="product-card">
+  <a class="product-image" href="{{ url_for('main.product_detail', slug=product.slug) }}">
+    {% if product.badge %}<span class="product-badge">{{ product.badge }}</span>{% endif %}
+    <img src="{{ product.image }}" alt="{{ product.name }}" loading="lazy">
+    <span class="product-quick-view">Xem sản phẩm <span aria-hidden="true">→</span></span>
+  </a>
+  <div class="product-info">
+    <span class="product-category">{{ product.category }}</span>
+    <a class="product-name" href="{{ url_for('main.product_detail', slug=product.slug) }}">{{ product.name }}</a>
+    <div class="product-rating"><span aria-label="Đánh giá {{ product.rating }} trên 5 sao">★★★★★</span><small>{{ product.rating }}</small></div>
+    <div class="product-card-bottom">
+      <div class="product-prices"><strong>{{ product.price|vnd }}</strong>{% if product.old_price %}<del>{{ product.old_price|vnd }}</del>{% endif %}</div>
+      <form method="post" action="{{ url_for('main.add_to_cart', product_id=product.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ request.full_path if request.query_string else request.path }}">
+        <button class="add-button" type="submit" aria-label="Thêm {{ product.name }} vào giỏ">+</button>
+      </form>
+    </div>
+  </div>
+</article>

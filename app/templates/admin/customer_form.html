@@ -1,0 +1,33 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ 'Sửa khách hàng' if customer else 'Thêm khách hàng' }}{% endblock %}
+{% block content %}
+<div class="admin-page-heading">
+  <div><span class="admin-eyebrow">HỒ SƠ CỬA HÀNG</span><h1>{{ 'Chỉnh sửa khách hàng' if customer else 'Thêm khách hàng' }}</h1><p>Lưu thông tin liên hệ và địa chỉ nhận hàng.</p></div>
+  <a class="admin-button admin-button-outline" href="{{ url_for('admin.customers') }}">← Danh sách khách hàng</a>
+</div>
+<form method="post" class="admin-panel admin-edit-form">
+  {{ form.hidden_tag() }}
+  <div class="admin-form-grid">
+    <div class="admin-field admin-field-wide">
+      {{ form.name.label }}{{ form.name(class="admin-input", autocomplete="name") }}
+      {% for error in form.name.errors %}<small class="admin-field-error">{{ error }}</small>{% endfor %}
+    </div>
+    <div class="admin-field">
+      {{ form.email.label }}{{ form.email(class="admin-input", type="email", autocomplete="email") }}
+      {% for error in form.email.errors %}<small class="admin-field-error">{{ error }}</small>{% endfor %}
+    </div>
+    <div class="admin-field">
+      {{ form.phone.label }}{{ form.phone(class="admin-input", autocomplete="tel") }}
+      {% for error in form.phone.errors %}<small class="admin-field-error">{{ error }}</small>{% endfor %}
+    </div>
+    <div class="admin-field admin-field-wide">
+      {{ form.address.label }}{{ form.address(class="admin-input", autocomplete="street-address") }}
+      {% for error in form.address.errors %}<small class="admin-field-error">{{ error }}</small>{% endfor %}
+    </div>
+  </div>
+  <div class="admin-form-actions">
+    <a class="admin-button admin-button-outline" href="{{ url_for('admin.customers') }}">Hủy</a>
+    <button class="admin-button admin-button-primary" type="submit">{{ 'Lưu thay đổi' if customer else 'Thêm khách hàng' }}</button>
+  </div>
+</form>
+{% endblock %}

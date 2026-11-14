@@ -1,0 +1,39 @@
+{% extends "admin/base.html" %}
+{% block title %}Quản lý đơn hàng{% endblock %}
+{% block content %}
+<div class="admin-page-heading">
+  <div><span class="admin-eyebrow">THEO DÕI ĐƠN ĐẶT HÀNG</span><h1>Đơn hàng</h1><p>Xem thông tin nhận hàng và cập nhật trạng thái xử lý.</p></div>
+</div>
+<section class="admin-panel">
+  {% if orders %}
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>Đơn hàng</th><th>Khách hàng</th><th>Sản phẩm</th><th>Tổng cộng</th><th>Trạng thái</th><th>Cập nhật</th></tr></thead>
+        <tbody>
+          {% for order in orders %}
+            <tr>
+              <td><strong class="order-code">#{{ order.public_id[:8]|upper }}</strong><small>{{ order.created_at.strftime('%d/%m/%Y %H:%M') }}</small></td>
+              <td><strong>{{ order.customer_name }}</strong><small>{{ order.phone }}</small><small>{{ order.email }}</small><small>{{ order.address }}</small></td>
+              <td class="order-items-cell">{% for item in order.items %}<span>{{ item.product_name }} × {{ item.quantity }}</span>{% endfor %}</td>
+              <td class="price-cell">{{ order.total|vnd }}</td>
+              <td><span class="status-pill status-{{ order.status }}">{{ status_labels.get(order.status, order.status) }}</span></td>
+              <td>
+                <form class="status-form" method="post" action="{{ url_for('admin.orders') }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="order_id" value="{{ order.id }}">
+                  <select class="admin-input admin-select status-select" name="status" aria-label="Trạng thái đơn {{ order.public_id[:8] }}">
+                    {% for status, label in status_labels.items() %}<option value="{{ status }}" {{ 'selected' if status == order.status else '' }}>{{ label }}</option>{% endfor %}
+                  </select>
+                  <button class="table-action" type="submit">Lưu</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="admin-empty">Chưa có đơn hàng nào.</div>
+  {% endif %}
+</section>
+{% endblock %}

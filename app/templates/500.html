@@ -1,0 +1,8 @@
+﻿{% extends "base.html" %}
+{% block title %}Server Error{% endblock %}
+{% block content %}
+<div class="text-center py-5">
+  <h1>500 - Server Error</h1>
+  <a class="btn btn-primary" href="{{ url_for('main.index') }}">Về trang chủ</a>
+</div>
+{% endblock %}

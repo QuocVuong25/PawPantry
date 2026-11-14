@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Đặt hàng thành công{% endblock %}
+{% block content %}
+<section class="section shell confirmation-section">
+  <div class="confirmation-card">
+    <div class="confirmation-icon">✓</div>
+    <span class="eyebrow">PAW PANTRY ĐÃ NHẬN ĐƯỢC ĐƠN</span>
+    <h1>Cảm ơn {{ order.customer_name }}!</h1>
+    <p>Bé sắp có thêm những bữa ăn thật ngon. Chúng mình sẽ sớm liên hệ để xác nhận đơn hàng nhé.</p>
+    <div class="order-number">Mã đơn hàng <strong>#{{ order.public_id[:8]|upper }}</strong></div>
+    <div class="confirmation-details">
+      <div><span>Địa chỉ nhận hàng</span><strong>{{ order.address }}</strong></div>
+      <div><span>Số điện thoại</span><strong>{{ order.phone }}</strong></div>
+      <div><span>Thanh toán</span><strong>Tiền mặt khi nhận hàng</strong></div>
+    </div>
+    <div class="confirmation-items">
+      {% for item in order.items %}
+        <div class="confirmation-item"><span>{{ item.product_name }} <small>× {{ item.quantity }}</small></span><strong>{{ (item.unit_price * item.quantity)|vnd }}</strong></div>
+      {% endfor %}
+      <div class="confirmation-item"><span>Phí giao hàng</span><strong>{% if order.shipping_fee %}{{ order.shipping_fee|vnd }}{% else %}Miễn phí{% endif %}</strong></div>
+      <div class="confirmation-total"><span>Tổng thanh toán</span><strong>{{ order.total|vnd }}</strong></div>
+    </div>
+    <a class="button button-dark" href="{{ url_for('main.products') }}">Tiếp tục mua sắm <span aria-hidden="true">→</span></a>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Thông tin đặt hàng{% endblock %}
+{% block content %}
+<section class="page-banner compact-banner">
+  <div class="shell"><span class="eyebrow">CHỈ CÒN MỘT BƯỚC NHỎ</span><h1>Thông tin nhận hàng</h1><div class="breadcrumbs"><a href="{{ url_for('main.index') }}">Trang chủ</a><span>/</span><a href="{{ url_for('main.cart') }}">Giỏ hàng</a><span>/</span><span>Thanh toán</span></div></div>
+</section>
+<section class="section shell checkout-section">
+  <form method="post" class="checkout-layout" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="checkout-form">
+      <div class="form-card">
+        <span class="eyebrow">01 · THÔNG TIN CỦA BẠN</span><h2>Giao đến đâu nhỉ?</h2>
+        <div class="form-grid">
+          <div class="field field-wide">{{ form.name.label }}{{ form.name(class="form-input") }}{% for error in form.name.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+          <div class="field">{{ form.phone.label }}{{ form.phone(class="form-input") }}{% for error in form.phone.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+          <div class="field">{{ form.email.label }}{{ form.email(class="form-input") }}{% for error in form.email.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+          <div class="field field-wide">{{ form.address.label }}{{ form.address(class="form-input") }}{% for error in form.address.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+          <div class="field field-wide">{{ form.note.label }}{{ form.note(class="form-input form-textarea") }}{% for error in form.note.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+        </div>
+      </div>
+      <div class="form-card payment-card">
+        <span class="eyebrow">02 · PHƯƠNG THỨC THANH TOÁN</span><h2>Đơn giản và tiện lợi</h2>
+        <div class="payment-option"><span class="payment-radio"></span><span class="payment-emoji">💵</span><span><strong>Thanh toán khi nhận hàng</strong><small>Ba mẹ thanh toán tiền mặt cho shipper khi nhận được đồ.</small></span><span class="payment-check">✓</span></div>
+      </div>
+    </div>
+    <aside class="order-summary checkout-summary">
+      <span class="eyebrow">ĐƠN HÀNG CỦA BẠN</span><h2>Tóm tắt đơn</h2>
+      <div class="checkout-items">
+        {% for product, quantity in items %}
+          <div class="checkout-item"><img src="{{ product.image }}" alt=""><span><strong>{{ product.name }}</strong><small>Số lượng: {{ quantity }}</small></span><b>{{ (product.price * quantity)|vnd }}</b></div>
+        {% endfor %}
+      </div>
+      <div class="summary-line"><span>Tạm tính</span><strong>{{ subtotal|vnd }}</strong></div>
+      <div class="summary-line"><span>Phí giao hàng</span><strong>{% if shipping_fee %}{{ shipping_fee|vnd }}{% else %}Miễn phí{% endif %}</strong></div>
+      <div class="summary-total"><span>Tổng cộng</span><strong>{{ total|vnd }}</strong></div>
+      <button class="button button-dark button-wide" type="submit">Xác nhận đặt hàng <span aria-hidden="true">→</span></button>
+      <p class="summary-note">Bằng việc đặt hàng, bạn đồng ý với thông tin đơn hàng phía trên.</p>
+    </aside>
+  </form>
+</section>
+{% endblock %}

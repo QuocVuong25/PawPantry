@@ -1,0 +1,34 @@
+{% extends "admin/base.html" %}
+{% block title %}Quản lý khách hàng{% endblock %}
+{% block content %}
+<div class="admin-page-heading">
+  <div><span class="admin-eyebrow">HỒ SƠ CỬA HÀNG</span><h1>Khách hàng</h1><p>Thông tin được lưu khi khách đặt hàng hoặc được thêm tại đây.</p></div>
+  <a class="admin-button admin-button-primary" href="{{ url_for('admin.add_customer') }}">＋ Thêm khách hàng</a>
+</div>
+<section class="admin-panel">
+  <form class="admin-search-form" method="get">
+    <input class="admin-input" type="search" name="q" value="{{ search }}" placeholder="Tìm theo tên, email hoặc số điện thoại">
+    <button class="admin-button admin-button-outline" type="submit">Tìm kiếm</button>
+  </form>
+  {% if customers %}
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>Khách hàng</th><th>Số điện thoại</th><th>Địa chỉ</th><th>Đơn hàng</th><th>Thao tác</th></tr></thead>
+        <tbody>
+          {% for customer in customers %}
+            <tr>
+              <td><strong>{{ customer.name }}</strong><small>{{ customer.email }}</small></td>
+              <td>{{ customer.phone }}</td>
+              <td class="address-cell">{{ customer.address }}</td>
+              <td>{{ customer.orders|length }}</td>
+              <td><a class="table-action" href="{{ url_for('admin.edit_customer', customer_id=customer.id) }}">Sửa</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="admin-empty">{% if search %}Không tìm thấy khách hàng phù hợp.{% else %}Chưa có khách hàng. Khách sẽ tự được lưu sau đơn hàng đầu tiên.{% endif %}</div>
+  {% endif %}
+</section>
+{% endblock %}

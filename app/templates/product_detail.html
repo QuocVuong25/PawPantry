@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+<section class="shell detail-section">
+  <div class="breadcrumbs"><a href="{{ url_for('main.index') }}">Trang chủ</a><span>/</span><a href="{{ url_for('main.products', category='cho' if product.category == 'Chó' else 'meo') }}">Đồ ăn cho {{ product.category|lower }}</a><span>/</span><span>{{ product.name }}</span></div>
+  <div class="detail-grid">
+    <div class="detail-image">
+      {% if product.badge %}<span class="product-badge">{{ product.badge }}</span>{% endif %}
+      <img src="{{ product.image }}" alt="{{ product.name }}">
+    </div>
+    <div class="detail-info">
+      <span class="eyebrow">{{ product.category|upper }} · PAW PANTRY</span>
+      <h1>{{ product.name }}</h1>
+      <div class="product-rating detail-rating"><span aria-label="Đánh giá {{ product.rating }} trên 5 sao">★★★★★</span><small>{{ product.rating }} / 5</small></div>
+      <div class="detail-price">{{ product.price|vnd }}{% if product.old_price %}<del>{{ product.old_price|vnd }}</del>{% endif %}</div>
+      <p class="detail-description">{{ product.description }}</p>
+      <div class="detail-stock">{% if product.stock > 0 %}<span class="stock-dot"></span>Còn {{ product.stock }} sản phẩm{% else %}<span class="stock-dot stock-empty"></span>Tạm hết hàng{% endif %}</div>
+      {% if product.stock > 0 %}
+        <form class="detail-add-form" method="post" action="{{ url_for('main.add_to_cart', product_id=product.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="next" value="{{ request.path }}">
+          <label for="quantity">Số lượng</label>
+          <div class="detail-purchase">
+            <div class="quantity-control">
+              <button type="button" class="quantity-step" data-step="-1" aria-label="Giảm số lượng">−</button>
+              <input id="quantity" name="quantity" type="number" value="1" min="1" max="{{ [product.stock, 99]|min }}" inputmode="numeric">
+              <button type="button" class="quantity-step" data-step="1" aria-label="Tăng số lượng">+</button>
+            </div>
+            <button type="submit" class="button button-dark">Thêm vào giỏ <span aria-hidden="true">→</span></button>
+          </div>
+        </form>
+      {% endif %}
+      <div class="detail-perks"><span>🚚 Giao hàng toàn quốc</span><span>💛 Thanh toán khi nhận hàng</span><span>🌿 Thành phần chọn lọc kỹ càng</span></div>
+    </div>
+  </div>
+  <div class="detail-description-card"><span class="eyebrow">MÓN NGON MỖI NGÀY</span><h2>Chăm chiếc bụng nhỏ, yêu thương thật to.</h2><p>{{ product.description }} Sản phẩm được đóng gói cẩn thận để bé luôn có bữa ăn thơm ngon, trọn vẹn.</p></div>
+</section>
+{% endblock %}

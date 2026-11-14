@@ -1,0 +1,24 @@
+{% extends "admin/base.html" %}
+{% block title %}Đăng nhập quản trị{% endblock %}
+{% block content %}
+<section class="login-card">
+  <div class="login-mark">✿</div>
+  <span class="admin-eyebrow">PAW PANTRY · ADMIN</span>
+  <h1>Chào mừng trở lại</h1>
+  <p>Đăng nhập để quản lý cửa hàng của bạn.</p>
+  <form method="post" class="admin-form">
+    {{ form.hidden_tag() }}
+    <div class="admin-field">
+      {{ form.username.label }}
+      {{ form.username(class="admin-input", autocomplete="username", autofocus=true) }}
+      {% for error in form.username.errors %}<small class="admin-field-error">{{ error }}</small>{% endfor %}
+    </div>
+    <div class="admin-field">
+      {{ form.password.label }}
+      {{ form.password(class="admin-input", autocomplete="current-password") }}
+      {% for error in form.password.errors %}<small class="admin-field-error">{{ error }}</small>{% endfor %}
+    </div>
+    <button class="admin-button admin-button-primary admin-button-wide" type="submit">Đăng nhập quản trị <span>→</span></button>
+  </form>
+</section>
+{% endblock %}

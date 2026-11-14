@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f1">
+  <meta name="description" content="Paw Pantry - thực phẩm ngon lành, dinh dưỡng tử tế cho chó mèo.">
+  <title>{% block title %}Đồ ăn ngon cho bé cưng{% endblock %} · Paw Pantry</title>
+  <link rel="preconnect" href="https://images.unsplash.com">
+  <link rel="stylesheet" href="{{ url_for('static', filename='shop.css') }}">
+</head>
+<body>
+  <div class="announcement">Freeship đơn từ 399.000₫ <span>·</span> Giao nhanh toàn quốc</div>
+  <header class="site-header">
+    <div class="header-main shell">
+      <a class="brand" href="{{ url_for('main.index') }}" aria-label="Paw Pantry - Trang chủ">
+        <span class="brand-mark" aria-hidden="true">✿</span>
+        <span>paw<span class="brand-light">pantry</span><small>ĂN NGON, VUI KHỎE</small></span>
+      </a>
+      <form class="header-search" action="{{ url_for('main.products') }}" method="get" role="search">
+        <label class="sr-only" for="site-search">Tìm sản phẩm</label>
+        <input id="site-search" type="search" name="q" value="{{ request.args.get('q', '') }}" placeholder="Tìm món ngon cho bé...">
+        <button type="submit" aria-label="Tìm kiếm">⌕</button>
+      </form>
+      <a class="cart-link" href="{{ url_for('main.cart') }}" aria-label="Giỏ hàng, {{ cart_count }} sản phẩm">
+        <span class="cart-icon" aria-hidden="true">🛒</span><span class="cart-label">Giỏ hàng</span>
+        <span class="cart-count">{{ cart_count }}</span>
+      </a>
+    </div>
+    <nav class="main-nav" aria-label="Điều hướng chính">
+      <div class="shell nav-inner">
+        <a href="{{ url_for('main.index') }}" class="{{ 'is-active' if request.endpoint == 'main.index' else '' }}">Trang chủ</a>
+        <a href="{{ url_for('main.products') }}" class="{{ 'is-active' if request.endpoint in ['main.products', 'main.product_detail'] else '' }}">Tất cả sản phẩm</a>
+        <a href="{{ url_for('main.products', category='cho') }}">Đồ ăn cho chó</a>
+        <a href="{{ url_for('main.products', category='meo') }}">Đồ ăn cho mèo</a>
+        <span class="nav-note">Tử tế với chiếc bụng nhỏ ♡</span>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="shell flash-stack" aria-live="polite">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-grid">
+      <div>
+        <a class="brand footer-brand" href="{{ url_for('main.index') }}">
+          <span class="brand-mark" aria-hidden="true">✿</span>
+          <span>paw<span class="brand-light">pantry</span><small>ĂN NGON, VUI KHỎE</small></span>
+        </a>
+        <p>Chọn điều lành cho những người bạn bốn chân của bạn.</p>
+      </div>
+      <div><h3>Khám phá</h3><a href="{{ url_for('main.products') }}">Tất cả sản phẩm</a><a href="{{ url_for('main.products', category='cho') }}">Dành cho chó</a><a href="{{ url_for('main.products', category='meo') }}">Dành cho mèo</a><a href="{{ url_for('admin.login') }}">Quản trị cửa hàng</a></div>
+      <div><h3>Hỗ trợ</h3><p>Giao hàng toàn quốc</p><p>Thanh toán khi nhận hàng</p><p>Hotline: 1900 1234</p></div>
+    </div>
+    <div class="footer-bottom">© 2026 Paw Pantry · Chăm sóc bé bằng tất cả yêu thương.</div>
+  </footer>
+  <script src="{{ url_for('static', filename='shop.js') }}" defer></script>
+</body>
+</html>

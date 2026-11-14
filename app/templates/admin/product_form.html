@@ -1,0 +1,59 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ 'Sửa sản phẩm' if product else 'Thêm sản phẩm' }}{% endblock %}
+{% block content %}
+<div class="admin-page-heading">
+  <div><span class="admin-eyebrow">DANH MỤC CỬA HÀNG</span><h1>{{ 'Chỉnh sửa sản phẩm' if product else 'Thêm sản phẩm mới' }}</h1><p>Điền thông tin để cập nhật thực đơn của Paw Pantry.</p></div>
+  <a class="admin-button admin-button-outline" href="{{ url_for('admin.products') }}">← Danh sách sản phẩm</a>
+</div>
+<form method="post" class="admin-panel admin-edit-form">
+  {{ form.hidden_tag() }}
+  <div class="admin-form-grid">
+    <div class="admin-field admin-field-wide">
+      {{ form.name.label }}{{ form.name(class="admin-input", placeholder="Ví dụ: Hạt gạo lứt cá hồi") }}
+      {% for error in form.name.errors %}<small class="admin-field-error">{{ error }}</small>{% endfor %}
+      <small>Tên sản phẩm sẽ tự động tạo đường dẫn thân thiện cho trang web.</small>
+    </div>
+    <div class="admin-field">
+      {{ form.category.label }}{{ form.category(class="admin-input admin-select") }}
+      {% for error in form.category.errors %}<small class="admin-field-error">{{ error }}</small>{% endfor %}
+    </div>
+    <div class="admin-field">
+      {{ form.stock.label }}{{ form.stock(class="admin-input") }}
+      {% for error in form.stock.errors %}<small class="admin-field-error">{{ error }}</small>{% endfor %}
+    </div>
+    <div class="admin-field">
+      {{ form.price.label }}{{ form.price(class="admin-input vnd-input", **{'data-vnd': 'true'}) }}
+      <small>Nhập số tiền VND; hệ thống tự thêm dấu phân cách hàng nghìn.</small>
+      {% for error in form.price.errors %}<small class="admin-field-error">{{ error }}</small>{% endfor %}
+    </div>
+    <div class="admin-field">
+      {{ form.old_price.label }}{{ form.old_price(class="admin-input vnd-input", **{'data-vnd': 'true'}) }}
+      {% for error in form.old_price.errors %}<small class="admin-field-error">{{ error }}</small>{% endfor %}
+    </div>
+    <div class="admin-field admin-field-wide">
+      {{ form.image.label }}{{ form.image(class="admin-input", placeholder="https://example.com/image.jpg") }}
+      <small>Dán đường dẫn ảnh trực tiếp từ nguồn của bạn (http:// hoặc https://).</small>
+      {% for error in form.image.errors %}<small class="admin-field-error">{{ error }}</small>{% endfor %}
+      {% if form.image.data %}<img class="image-preview" src="{{ form.image.data }}" alt="Xem trước ảnh sản phẩm" onerror="this.hidden=true">{% endif %}
+    </div>
+    <div class="admin-field">
+      {{ form.badge.label }}{{ form.badge(class="admin-input", placeholder="Ví dụ: Bán chạy") }}
+      {% for error in form.badge.errors %}<small class="admin-field-error">{{ error }}</small>{% endfor %}
+    </div>
+    <div class="admin-field">
+      {{ form.rating.label }}{{ form.rating(class="admin-input") }}
+      {% for error in form.rating.errors %}<small class="admin-field-error">{{ error }}</small>{% endfor %}
+    </div>
+    <div class="admin-field admin-field-wide">
+      {{ form.description.label }}{{ form.description(class="admin-input admin-textarea", placeholder="Mô tả thành phần, công dụng và đối tượng phù hợp...") }}
+      {% for error in form.description.errors %}<small class="admin-field-error">{{ error }}</small>{% endfor %}
+    </div>
+    <label class="admin-checkbox admin-field-wide">{{ form.featured() }}<span>Hiển thị nổi bật trên trang chủ</span></label>
+  </div>
+  <div class="admin-form-actions">
+    <a class="admin-button admin-button-outline" href="{{ url_for('admin.products') }}">Hủy</a>
+    <button class="admin-button admin-button-primary" type="submit">{{ 'Lưu thay đổi' if product else 'Thêm sản phẩm' }} <span>→</span></button>
+  </div>
+</form>
+<script src="{{ url_for('static', filename='admin.js') }}" defer></script>
+{% endblock %}

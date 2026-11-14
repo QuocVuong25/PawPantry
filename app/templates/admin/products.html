@@ -1,0 +1,35 @@
+{% extends "admin/base.html" %}
+{% block title %}Quản lý sản phẩm{% endblock %}
+{% block content %}
+<div class="admin-page-heading">
+  <div><span class="admin-eyebrow">DANH MỤC CỬA HÀNG</span><h1>Sản phẩm</h1><p>Thêm món mới và cập nhật thực đơn cho bé.</p></div>
+  <a class="admin-button admin-button-primary" href="{{ url_for('admin.add_product') }}">＋ Thêm sản phẩm</a>
+</div>
+<section class="admin-panel">
+  {% if products %}
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>Sản phẩm</th><th>Danh mục</th><th>Giá bán</th><th>Tồn kho</th><th>Hiển thị</th><th>Thao tác</th></tr></thead>
+        <tbody>
+          {% for product in products %}
+            <tr>
+              <td><div class="admin-product-cell"><img src="{{ product.image }}" alt=""><span><strong>{{ product.name }}</strong><small>{{ product.slug }}</small></span></div></td>
+              <td>{{ product.category }}</td>
+              <td class="price-cell">{{ product.price|vnd }}{% if product.old_price %}<small class="old-price">{{ product.old_price|vnd }}</small>{% endif %}</td>
+              <td>{{ product.stock }}</td>
+              <td><span class="status-pill {{ 'status-completed' if product.featured else 'status-cancelled' }}">{{ 'Nổi bật' if product.featured else 'Thông thường' }}</span></td>
+              <td><div class="table-actions"><a class="table-action" href="{{ url_for('admin.edit_product', product_id=product.id) }}">Sửa</a>
+                <form method="post" action="{{ url_for('admin.delete_product', product_id=product.id) }}" onsubmit="return confirm('Xóa sản phẩm này khỏi cửa hàng?')">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="table-action table-action-danger" type="submit">Xóa</button>
+                </form></div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="admin-empty">Chưa có sản phẩm. Hãy thêm món đầu tiên cho bé nhé.</div>
+  {% endif %}
+</section>
+{% endblock %}

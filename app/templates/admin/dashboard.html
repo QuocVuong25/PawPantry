@@ -1,0 +1,37 @@
+{% extends "admin/base.html" %}
+{% block title %}Tổng quan{% endblock %}
+{% block content %}
+<div class="admin-page-heading">
+  <div><span class="admin-eyebrow">PAW PANTRY · TỔNG QUAN</span><h1>Chào bạn 👋</h1><p>Đây là những gì đang diễn ra tại cửa hàng.</p></div>
+  <a class="admin-button admin-button-primary" href="{{ url_for('admin.add_product') }}">＋ Thêm sản phẩm</a>
+</div>
+<section class="stats-grid">
+  <a class="stat-card" href="{{ url_for('admin.products') }}"><span class="stat-icon stat-green">📦</span><span class="stat-label">Sản phẩm</span><strong>{{ product_count }}</strong><small>trong cửa hàng</small></a>
+  <a class="stat-card" href="{{ url_for('admin.customers') }}"><span class="stat-icon stat-orange">💛</span><span class="stat-label">Khách hàng</span><strong>{{ customer_count }}</strong><small>hồ sơ khách hàng</small></a>
+  <a class="stat-card" href="{{ url_for('admin.orders') }}"><span class="stat-icon stat-blue">🧾</span><span class="stat-label">Đơn hàng</span><strong>{{ order_count }}</strong><small>tất cả đơn đã nhận</small></a>
+  <a class="stat-card" href="{{ url_for('admin.orders') }}"><span class="stat-icon stat-red">⏳</span><span class="stat-label">Chờ xác nhận</span><strong>{{ pending_count }}</strong><small>đơn cần xử lý</small></a>
+</section>
+<section class="admin-panel">
+  <div class="panel-heading"><div><h2>Đơn hàng mới nhất</h2><p>Theo dõi và cập nhật trạng thái đơn hàng.</p></div><a class="admin-text-link" href="{{ url_for('admin.orders') }}">Tất cả đơn hàng →</a></div>
+  {% if latest_orders %}
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Ngày đặt</th><th>Tổng cộng</th><th>Trạng thái</th></tr></thead>
+        <tbody>
+          {% for order in latest_orders %}
+            <tr>
+              <td class="order-code">#{{ order.public_id[:8]|upper }}</td>
+              <td><strong>{{ order.customer_name }}</strong><small>{{ order.phone }}</small></td>
+              <td>{{ order.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+              <td class="price-cell">{{ order.total|vnd }}</td>
+              <td><span class="status-pill status-{{ order.status }}">{{ status_labels.get(order.status, order.status) }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="admin-empty">Chưa có đơn hàng nào.</div>
+  {% endif %}
+</section>
+{% endblock %}
