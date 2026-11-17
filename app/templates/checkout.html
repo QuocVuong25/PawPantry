@@ -13,7 +13,7 @@
         <div class="form-grid">
           <div class="field field-wide">{{ form.name.label }}{{ form.name(class="form-input") }}{% for error in form.name.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
           <div class="field">{{ form.phone.label }}{{ form.phone(class="form-input") }}{% for error in form.phone.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
-          <div class="field">{{ form.email.label }}{{ form.email(class="form-input") }}{% for error in form.email.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+          <div class="field">{{ form.email.label }}{{ form.email(class="form-input", readonly=true if current_customer else false) }}{% for error in form.email.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
           <div class="field field-wide">{{ form.address.label }}{{ form.address(class="form-input") }}{% for error in form.address.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
           <div class="field field-wide">{{ form.note.label }}{{ form.note(class="form-input form-textarea") }}{% for error in form.note.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
         </div>

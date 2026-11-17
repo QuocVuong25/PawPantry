@@ -26,6 +26,18 @@
         <span class="cart-icon" aria-hidden="true">🛒</span><span class="cart-label">Giỏ hàng</span>
         <span class="cart-count">{{ cart_count }}</span>
       </a>
+      <div class="account-links">
+        {% if current_customer %}
+          <span class="account-greeting">Xin chào, {{ current_customer.name }}</span>
+          <form method="post" action="{{ url_for('main.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="account-button" type="submit">Đăng xuất</button>
+          </form>
+        {% else %}
+          <a class="account-button" href="{{ url_for('main.login') }}">Đăng nhập</a>
+          <a class="account-button account-register" href="{{ url_for('main.register') }}">Đăng ký</a>
+        {% endif %}
+      </div>
     </div>
     <nav class="main-nav" aria-label="Điều hướng chính">
       <div class="shell nav-inner">

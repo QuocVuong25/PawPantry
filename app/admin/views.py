@@ -84,9 +84,12 @@ def login():
         account = AdminUser.query.filter_by(username=form.username.data.strip()).first()
         if account is not None and account.check_password(form.password.data):
             cart = session.get('cart')
+            customer_id = session.get('customer_id')
             session.clear()
             if cart is not None:
                 session['cart'] = cart
+            if customer_id is not None:
+                session['customer_id'] = customer_id
             session['admin_user_id'] = account.id
             return redirect(_safe_admin_next(request.args.get('next')) or url_for('.dashboard'))
         flash('Tên đăng nhập hoặc mật khẩu không chính xác.', 'error')

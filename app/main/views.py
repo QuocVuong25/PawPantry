@@ -1,11 +1,12 @@
 import secrets
+from functools import wraps
 from urllib.parse import urlsplit
 
-from flask import abort, flash, redirect, render_template, request, session, url_for
+from flask import abort, flash, g, jsonify, redirect, render_template, request, session, url_for
 
 from . import main
 from .catalog import CATEGORIES, PRODUCTS
-from .forms import CheckoutForm
+from .forms import CheckoutForm, LoginForm, RegisterForm
 from .. import db
 from ..models import Customer, Order, OrderItem, Product
 
@@ -60,11 +61,44 @@ def _safe_return_url(value):
     return value
 
 
+def _current_customer():
+    customer_id = session.get('customer_id')
+    return db.session.get(Customer, customer_id) if customer_id else None
+
+
+def customer_required(view):
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+        customer = _current_customer()
+        if customer is None:
+            session.pop('customer_id', None)
+            flash('Vui lòng đăng nhập để tiếp tục.', 'error')
+            if request.endpoint == 'main.add_to_cart':
+                next_url = _safe_return_url(request.form.get('next'))
+                if next_url is None:
+                    product = db.session.get(Product, kwargs.get('product_id'))
+                    next_url = (
+                        url_for('.product_detail', slug=product.slug)
+                        if product is not None
+                        else url_for('.products')
+                    )
+            elif request.endpoint in ('main.update_cart', 'main.remove_from_cart'):
+                next_url = url_for('.cart')
+            else:
+                next_url = _safe_return_url(request.path) or url_for('.products')
+            return redirect(url_for('.login', next=next_url))
+        g.current_customer = customer
+        return view(*args, **kwargs)
+
+    return wrapped
+
+
 @main.app_context_processor
 def inject_shop_navigation():
     return {
         'cart_count': sum(_cart_quantities().values()),
         'shop_categories': CATEGORIES,
+        'current_customer': _current_customer(),
     }
 
 
@@ -112,10 +146,93 @@ def products():
     )
 
 
+@main.get('/api/san-pham')
+def products_api():
+    products = Product.query.order_by(Product.id.asc()).all()
+    return jsonify(
+        count=len(products),
+        products=[
+            {
+                'id': product.id,
+                'slug': product.slug,
+                'name': product.name,
+                'category': product.category,
+                'description': product.description,
+                'price': product.price,
+                'old_price': product.old_price,
+                'image': product.image,
+                'badge': product.badge,
+                'rating': product.rating,
+                'stock': product.stock,
+                'featured': product.featured,
+            }
+            for product in products
+        ],
+    )
+
+
 @main.route('/san-pham/<slug>')
 def product_detail(slug):
     product = Product.query.filter_by(slug=slug).first_or_404()
     return render_template('product_detail.html', product=product)
+
+
+@main.route('/dang-ky', methods=['GET', 'POST'])
+def register():
+    if _current_customer() is not None:
+        return redirect(url_for('.products'))
+    session.pop('customer_id', None)
+
+    form = RegisterForm()
+    next_url = _safe_return_url(request.values.get('next')) or ''
+    if form.validate_on_submit():
+        email = form.email.data.strip().lower()
+        customer = Customer.query.filter_by(email=email).first()
+        if customer is not None and customer.is_registered:
+            form.email.errors.append('Email này đã được đăng ký.')
+        else:
+            if customer is None:
+                customer = Customer(
+                    name=form.name.data.strip(),
+                    email=email,
+                    phone=form.phone.data.strip(),
+                    address='',
+                )
+                db.session.add(customer)
+            else:
+                customer.name = form.name.data.strip()
+                customer.phone = form.phone.data.strip()
+
+            customer.set_password(form.password.data)
+            db.session.commit()
+            session['customer_id'] = customer.id
+            flash('Đăng ký tài khoản thành công.', 'success')
+            return redirect(url_for('.products'))
+
+    return render_template('register.html', form=form, next_url=next_url)
+
+
+@main.route('/dang-nhap', methods=['GET', 'POST'])
+def login():
+    form = LoginForm()
+    next_url = _safe_return_url(request.values.get('next')) or ''
+    if form.validate_on_submit():
+        email = form.email.data.strip().lower()
+        customer = Customer.query.filter_by(email=email).first()
+        if customer is not None and customer.check_password(form.password.data):
+            session['customer_id'] = customer.id
+            flash('Đăng nhập thành công.', 'success')
+            return redirect(_safe_return_url(request.form.get('next')) or url_for('.products'))
+        flash('Email hoặc mật khẩu không đúng.', 'error')
+
+    return render_template('login.html', form=form, next_url=next_url)
+
+
+@main.post('/dang-xuat')
+def logout():
+    session.pop('customer_id', None)
+    flash('Bạn đã đăng xuất.', 'success')
+    return redirect(url_for('.index'))
 
 
 @main.route('/gio-hang')
@@ -133,6 +250,7 @@ def cart():
 
 
 @main.route('/gio-hang/them/<int:product_id>', methods=['POST'])
+@customer_required
 def add_to_cart(product_id):
     product = db.session.get(Product, product_id)
     if product is None:
@@ -156,6 +274,7 @@ def add_to_cart(product_id):
 
 
 @main.route('/gio-hang/cap-nhat', methods=['POST'])
+@customer_required
 def update_cart():
     quantities = _cart_quantities()
     for product_id in list(quantities):
@@ -182,6 +301,7 @@ def update_cart():
 
 
 @main.route('/gio-hang/xoa/<int:product_id>', methods=['POST'])
+@customer_required
 def remove_from_cart(product_id):
     cart = _cart_quantities()
     cart.pop(str(product_id), None)
@@ -191,6 +311,7 @@ def remove_from_cart(product_id):
 
 
 @main.route('/thanh-toan', methods=['GET', 'POST'])
+@customer_required
 def checkout():
     items = _cart_items()
     if not items:
@@ -198,30 +319,24 @@ def checkout():
         return redirect(url_for('.products'))
 
     form = CheckoutForm()
+    customer = g.current_customer
+    if request.method == 'GET':
+        form.name.data = customer.name
+        form.email.data = customer.email
+        form.phone.data = customer.phone
+        form.address.data = customer.address
     subtotal = _cart_total(items)
     shipping_fee = 0 if subtotal >= FREE_SHIPPING_THRESHOLD else STANDARD_SHIPPING_FEE
     if form.validate_on_submit():
-        email = form.email.data.strip().lower()
-        customer = Customer.query.filter_by(email=email).first()
-        if customer is None:
-            customer = Customer(
-                name=form.name.data.strip(),
-                email=email,
-                phone=form.phone.data.strip(),
-                address=form.address.data.strip(),
-            )
-            db.session.add(customer)
-            db.session.flush()
-        else:
-            customer.name = form.name.data.strip()
-            customer.phone = form.phone.data.strip()
-            customer.address = form.address.data.strip()
+        customer.name = form.name.data.strip()
+        customer.phone = form.phone.data.strip()
+        customer.address = form.address.data.strip()
 
         order = Order(
             customer_id=customer.id,
             public_id=secrets.token_hex(16),
             customer_name=form.name.data.strip(),
-            email=email,
+            email=customer.email,
             phone=form.phone.data.strip(),
             address=form.address.data.strip(),
             note=form.note.data.strip() or None,

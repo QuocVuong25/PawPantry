@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Đăng nhập{% endblock %}
+{% block content %}
+<section class="page-banner compact-banner">
+  <div class="shell"><span class="eyebrow">RẤT VUI ĐƯỢC GẶP LẠI</span><h1>Đăng nhập</h1><div class="breadcrumbs"><a href="{{ url_for('main.index') }}">Trang chủ</a><span>/</span><span>Đăng nhập</span></div></div>
+</section>
+<section class="section shell auth-section">
+  <div class="form-card auth-card">
+    <span class="eyebrow">TÀI KHOẢN KHÁCH HÀNG</span><h2>Tiếp tục mua sắm</h2>
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      <input type="hidden" name="next" value="{{ next_url }}">
+      <div class="form-grid">
+        <div class="field field-wide">{{ form.email.label }}{{ form.email(class="form-input") }}{% for error in form.email.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+        <div class="field field-wide">{{ form.password.label }}{{ form.password(class="form-input") }}{% for error in form.password.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+      </div>
+      {{ form.submit(class="button button-dark") }}
+    </form>
+    <p class="auth-switch">Chưa có tài khoản? <a href="{{ url_for('main.register', next=next_url or None) }}">Đăng ký</a></p>
+  </div>
+</section>
+{% endblock %}

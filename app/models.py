@@ -1,6 +1,7 @@
 from datetime import datetime
 
 from . import db
+from werkzeug.security import check_password_hash, generate_password_hash
 
 
 class Role(db.Model):
@@ -71,8 +72,19 @@ class Customer(db.Model):
     email = db.Column(db.String(120), unique=True, nullable=False, index=True)
     phone = db.Column(db.String(24), nullable=False)
     address = db.Column(db.String(250), nullable=False)
+    password_hash = db.Column(db.String(256))
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
     orders = db.relationship('Order', backref='customer', lazy='select')
+
+    def set_password(self, password):
+        self.password_hash = generate_password_hash(password)
+
+    def check_password(self, password):
+        return bool(self.password_hash) and check_password_hash(self.password_hash, password)
+
+    @property
+    def is_registered(self):
+        return self.password_hash is not None
 
     def __repr__(self):
         return '<Customer %r>' % self.email

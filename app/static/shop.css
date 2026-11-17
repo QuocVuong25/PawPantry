@@ -44,6 +44,13 @@ img { display: block; max-width: 100%; }
 .cart-link { display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 600; }
 .cart-icon { font-size: 18px; filter: saturate(.55); }
 .cart-count { min-width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: var(--lime); color: var(--green); font-size: 11px; font-weight: 700; }
+.account-links { display: flex; align-items: center; gap: 9px; white-space: nowrap; }
+.account-links form { margin: 0; }
+.account-greeting, .account-button { color: #657067; font-size: 11px; font-weight: 600; }
+.account-button { display: inline-flex; min-height: 32px; align-items: center; padding: 0 10px; border: 1px solid var(--line); border-radius: 5px; background: transparent; }
+.account-button:hover { border-color: #a8b99a; color: var(--green); }
+.account-register { border-color: var(--green); background: var(--green); color: white; }
+.account-register:hover { background: var(--green-dark); color: white; }
 .main-nav { border-top: 1px solid #f1f1eb; border-bottom: 1px solid var(--line); }
 .nav-inner { display: flex; min-height: 47px; align-items: center; gap: 33px; }
 .nav-inner > a { display: flex; align-items: center; height: 47px; border-bottom: 2px solid transparent; color: #657067; font-size: 12px; font-weight: 600; }
@@ -251,6 +258,11 @@ img { display: block; max-width: 100%; }
 .checkout-item b { font-size: 9px; }
 .checkout-summary > .summary-line:first-of-type { margin-top: 10px; }
 .checkout-summary .button { margin-top: 5px; }
+.auth-section { display: flex; justify-content: center; }
+.auth-card { width: min(520px, 100%); }
+.auth-card .button { margin-top: 18px; }
+.auth-switch { margin: 17px 0 0; color: #788176; text-align: center; font-size: 11px; }
+.auth-switch a { color: var(--green); font-weight: 700; }
 
 .confirmation-section { display: flex; justify-content: center; padding-top: 45px; padding-bottom: 70px; }
 .confirmation-card { width: min(600px, 100%); padding: 35px 42px; border: 1px solid var(--line); border-radius: 10px; background: #fff; box-shadow: var(--shadow); text-align: center; }
@@ -274,6 +286,8 @@ img { display: block; max-width: 100%; }
 @media (max-width: 900px) {
   .shell { width: min(100% - 36px, 720px); }
   .header-main { gap: 20px; }
+  .account-links { gap: 5px; }
+  .account-greeting { display: none; }
   .header-search { max-width: none; }
   .nav-inner { gap: 22px; }
   .nav-note { display: none; }
@@ -302,6 +316,8 @@ img { display: block; max-width: 100%; }
   .brand-mark { width: 30px; height: 30px; font-size: 20px; }
   .cart-link { gap: 6px; }
   .cart-label { display: none; }
+  .account-links { margin-left: auto; }
+  .account-button { min-height: 29px; padding-inline: 7px; font-size: 10px; }
   .header-search { order: 3; height: 39px; margin-top: 12px; flex: 1 0 100%; }
   .nav-inner { min-height: 43px; gap: 21px; overflow-x: auto; }
   .nav-inner > a { height: 43px; flex: 0 0 auto; font-size: 10px; }

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Đăng ký tài khoản{% endblock %}
+{% block content %}
+<section class="page-banner compact-banner">
+  <div class="shell"><span class="eyebrow">CHÀO MỪNG ĐẾN PAW PANTRY</span><h1>Tạo tài khoản</h1><div class="breadcrumbs"><a href="{{ url_for('main.index') }}">Trang chủ</a><span>/</span><span>Đăng ký</span></div></div>
+</section>
+<section class="section shell auth-section">
+  <div class="form-card auth-card">
+    <span class="eyebrow">THÔNG TIN CỦA BẠN</span><h2>Đăng ký khách hàng</h2>
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      <input type="hidden" name="next" value="{{ next_url }}">
+      <div class="form-grid">
+        <div class="field field-wide">{{ form.name.label }}{{ form.name(class="form-input") }}{% for error in form.name.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+        <div class="field field-wide">{{ form.email.label }}{{ form.email(class="form-input") }}{% for error in form.email.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+        <div class="field field-wide">{{ form.phone.label }}{{ form.phone(class="form-input") }}{% for error in form.phone.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+        <div class="field">{{ form.password.label }}{{ form.password(class="form-input") }}{% for error in form.password.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+        <div class="field">{{ form.confirm.label }}{{ form.confirm(class="form-input") }}{% for error in form.confirm.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+      </div>
+      {{ form.submit(class="button button-dark") }}
+    </form>
+    <p class="auth-switch">Đã có tài khoản? <a href="{{ url_for('main.login', next=next_url or None) }}">Đăng nhập</a></p>
+  </div>
+</section>
+{% endblock %}
