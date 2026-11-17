@@ -64,9 +64,9 @@ Giá được trả về dưới dạng số nguyên VND. Endpoint chỉ đọc 
 
 ## Triển khai trên Render
 
-Repository có file `render.yaml` để tạo web service trên Render. Trong Render, chọn **New + > Blueprint** và kết nối repository này. Blueprint sẽ cài dependencies, chạy migration và seed sản phẩm khi deploy, sau đó khởi chạy ứng dụng bằng Gunicorn.
+Repository có file `render.yaml` để tạo web service miễn phí trên Render. Trong Render, chọn **New + > Blueprint** và kết nối repository này. Blueprint sẽ cài dependencies, chạy migration và seed sản phẩm khi ứng dụng khởi động, sau đó chạy ứng dụng bằng Gunicorn.
 
-SQLite được lưu trên persistent disk đã khai báo trong Blueprint để dữ liệu đơn hàng không bị mất khi deploy lại. Gói Render Starter và dung lượng persistent disk có phí; kiểm tra giá hiện hành trước khi xác nhận tạo service. `SECRET_KEY` được Render sinh tự động.
+Gói Free không có persistent disk; SQLite chỉ phù hợp để demo và dữ liệu sản phẩm/đơn hàng có thể bị mất khi instance được thay thế hoặc deploy lại. `SECRET_KEY` được Render sinh tự động.
 
 Khi triển khai production, cần đặt `SECRET_KEY` mạnh qua biến môi trường và phục vụ website qua HTTPS.
 
